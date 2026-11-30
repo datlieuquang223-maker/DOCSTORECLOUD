@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kho tài liệu | Document Manager</title>
+<title>Kho tài liệu chung | Shared Document Hub</title>
 
 <style>
 * {
@@ -79,12 +78,17 @@ button {
     font-weight: bold;
 }
 
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .primary {
     background: #2679e9;
     color: white;
 }
 
-.primary:hover { background: #155fbe; }
+.primary:hover:not(:disabled) { background: #155fbe; }
 
 .stats {
     display: grid;
@@ -122,13 +126,11 @@ input, select {
     outline: none;
 }
 
-#search {
-    flex: 1;
-}
+#search { flex: 1; }
 
 .documents {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 18px;
 }
 
@@ -140,9 +142,7 @@ input, select {
     transition: .2s;
 }
 
-.doc:hover {
-    transform: translateY(-3px);
-}
+.doc:hover { transform: translateY(-3px); }
 
 .doc-icon {
     font-size: 36px;
@@ -165,6 +165,7 @@ input, select {
     display: flex;
     gap: 7px;
     margin-top: 17px;
+    flex-wrap: wrap;
 }
 
 .doc-actions button {
@@ -174,6 +175,7 @@ input, select {
 
 .view { background: #e8f2ff; color: #2679e9; }
 .download { background: #e8f8ee; color: #199b55; }
+.copy { background: #f2f4f8; color: #26334a; }
 .delete { background: #fff0f0; color: #e34b4b; }
 
 .empty {
@@ -269,31 +271,31 @@ input, select {
 <body>
 
 <aside class="sidebar">
-    <div class="logo">DOC<span>STORE</span></div>
+    <div class="logo">DOC<span>SHARE</span></div>
 
-    <a class="menu active" onclick="showAll()">📁 Kho tài liệu</a>
-    <a class="menu" onclick="openUpload()">📤 Nhập tài liệu</a>
-    <a class="menu" onclick="showCategory('Học tập')">📚 Học tập</a>
-    <a class="menu" onclick="showCategory('Công việc')">💼 Công việc</a>
-    <a class="menu" onclick="showCategory('Khác')">📂 Khác</a>
+    <a class="menu active" onclick="showAll(this)">🌐 Kho chung</a>
+    <a class="menu" onclick="openUpload()">📤 Chia sẻ tài liệu</a>
+    <a class="menu" onclick="showCategory('Học tập', this)">📚 Học tập</a>
+    <a class="menu" onclick="showCategory('Công việc', this)">💼 Công việc</a>
+    <a class="menu" onclick="showCategory('Khác', this)">📂 Khác</a>
 </aside>
 
 <main class="main">
 
     <div class="header">
         <div>
-            <h1>Kho lưu trữ tài liệu</h1>
-            <p>Quản lý tất cả tài liệu của bạn tại một nơi.</p>
+            <h1>Kho tài liệu chia sẻ cộng đồng</h1>
+            <p>Mọi người có thể tải lên tài liệu để cùng đọc và tham khảo.</p>
         </div>
 
         <button class="primary" onclick="openUpload()">
-            + Thêm tài liệu
+            + Chia sẻ tài liệu
         </button>
     </div>
 
     <section class="stats">
         <div class="stat">
-            <p>Tổng tài liệu</p>
+            <p>Tổng tài liệu chia sẻ</p>
             <h2 id="total">0</h2>
         </div>
 
@@ -303,16 +305,16 @@ input, select {
         </div>
 
         <div class="stat">
-            <p>Dung lượng lưu trữ</p>
+            <p>Tổng dung lượng</p>
             <h2 id="storage">0 MB</h2>
         </div>
     </section>
 
     <div class="upload-box" onclick="openUpload()">
         <div style="font-size:35px">☁️</div>
-        <h3>Nhập tài liệu vào kho</h3>
+        <h3>Chia sẻ tài liệu cho mọi người</h3>
         <p style="color:#8995a8;margin-top:8px">
-            Nhấn vào đây để chọn file từ máy tính
+            Nhấn vào đây để chọn file và đăng lên kho chung
         </p>
         <p style="color:#2679e9;margin-top:10px">
             PDF · Word · Excel · PowerPoint · Ảnh · TXT
@@ -320,8 +322,7 @@ input, select {
     </div>
 
     <div class="toolbar">
-        <input id="search" placeholder="🔍 Tìm kiếm tài liệu..."
-               oninput="renderDocs()">
+        <input id="search" placeholder="🔍 Tìm kiếm tài liệu..." oninput="renderDocs()">
 
         <select id="filter" onchange="renderDocs()">
             <option value="">Tất cả danh mục</option>
@@ -333,18 +334,17 @@ input, select {
         <button onclick="addCategory()">+ Danh mục</button>
     </div>
 
-    <h2 style="margin-bottom:18px">📁 Tài liệu của tôi</h2>
+    <h2 style="margin-bottom:18px">📚 Tài liệu cộng đồng</h2>
 
     <section class="documents" id="documents">
-        <div class="empty">Đang tải dữ liệu...</div>
+        <div class="empty">Đang tải dữ liệu từ máy chủ...</div>
     </section>
 
 </main>
 
-<!-- Hộp nhập tài liệu -->
 <div class="modal" id="uploadModal">
     <div class="modal-content">
-        <h2>📤 Nhập tài liệu</h2>
+        <h2>📤 Chia sẻ tài liệu</h2>
 
         <input type="file" id="fileInput" multiple
                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp">
@@ -365,78 +365,44 @@ input, select {
         </select>
 
         <div style="display:flex;gap:10px;margin-top:10px">
-            <button class="primary" onclick="saveFiles()">Lưu tài liệu</button>
+            <button class="primary" id="saveBtn" onclick="saveFiles()">Đăng chia sẻ</button>
             <button onclick="closeUpload()">Hủy</button>
         </div>
     </div>
 </div>
 
-<!-- Hộp xem tài liệu -->
 <div class="modal" id="previewModal">
     <div class="preview-content">
-        <div style="display:flex;justify-content:space-between;gap:10px">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
             <h3 id="previewTitle">Xem tài liệu</h3>
-            <button onclick="closePreview()">✖ Đóng</button>
+            <div style="display:flex;gap:8px">
+                <a id="openNewTabLink" target="_blank" style="text-decoration:none">
+                    <button class="view">Mở tab mới</button>
+                </a>
+                <button onclick="closePreview()">✖ Đóng</button>
+            </div>
         </div>
         <iframe id="previewFrame"></iframe>
     </div>
 </div>
 
-<script>
-const DB_NAME = "DocumentStorage";
-const STORE_NAME = "documents";
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-let db;
+const SUPABASE_URL = "https://wzlybemfuhbcbwguufla.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_dQUXeG2-RjgC_jX2-ZB8rw_pGMNhe2l";
+const BUCKET = "documents";
+const TABLE = "shared_documents";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let allDocs = [];
 let selectedFiles = [];
 let currentCategory = "";
 
-function openDB() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1);
-
-        request.onupgradeneeded = event => {
-            const database = event.target.result;
-
-            if (!database.objectStoreNames.contains(STORE_NAME)) {
-                database.createObjectStore(STORE_NAME, {
-                    keyPath: "id",
-                    autoIncrement: true
-                });
-            }
-        };
-
-        request.onsuccess = event => resolve(event.target.result);
-        request.onerror = () => reject(request.error);
-    });
-}
-
-function transaction(mode) {
-    return db.transaction(STORE_NAME, mode)
-              .objectStore(STORE_NAME);
-}
-
-function getAll() {
-    return new Promise((resolve, reject) => {
-        const request = transaction("readonly").getAll();
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-}
-
-function saveRecord(record) {
-    return new Promise((resolve, reject) => {
-        const request = transaction("readwrite").add(record);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-}
-
-function deleteRecord(id) {
-    return new Promise((resolve, reject) => {
-        const request = transaction("readwrite").delete(id);
-        request.onsuccess = resolve;
-        request.onerror = () => reject(request.error);
-    });
+function setActiveMenu(el) {
+    document.querySelectorAll(".menu").forEach(m => m.classList.remove("active"));
+    if (el) el.classList.add("active");
 }
 
 function formatSize(bytes) {
@@ -447,7 +413,6 @@ function formatSize(bytes) {
 
 function fileIcon(name) {
     const ext = name.split(".").pop().toLowerCase();
-
     const icons = {
         pdf: "📕",
         doc: "📘", docx: "📘",
@@ -457,82 +422,119 @@ function fileIcon(name) {
         png: "🖼️", webp: "🖼️",
         txt: "📄"
     };
-
     return icons[ext] || "📁";
 }
 
-function openUpload() {
-    document.getElementById("uploadModal").style.display = "flex";
+function sanitizeFileName(name) {
+    return name.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
-function closeUpload() {
+window.openUpload = () => {
+    document.getElementById("uploadModal").style.display = "flex";
+};
+
+window.closeUpload = () => {
     document.getElementById("uploadModal").style.display = "none";
-}
+};
 
 document.getElementById("fileInput").addEventListener("change", event => {
     selectedFiles = Array.from(event.target.files);
-
-    document.getElementById("selectedFiles").textContent =
-        selectedFiles.length
+    document.getElementById("selectedFiles").textContent = selectedFiles.length
         ? "Đã chọn " + selectedFiles.length + " tài liệu"
         : "Chưa chọn file";
 });
 
-async function saveFiles() {
+async function fetchDocs() {
+    const { data, error } = await supabase
+        .from(TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        document.getElementById("documents").innerHTML =
+            '<div class="empty">⚠️ Chưa kết nối được cơ sở dữ liệu chia sẻ. Hãy kiểm tra đã tạo bucket "documents" và chạy lệnh SQL trên Supabase chưa.</div>';
+        return;
+    }
+
+    allDocs = data || [];
+    renderDocs();
+}
+
+window.saveFiles = async () => {
     if (!selectedFiles.length) {
         alert("Bạn chưa chọn tài liệu!");
         return;
     }
 
     const category = document.getElementById("categoryInput").value;
+    const saveBtn = document.getElementById("saveBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Đang tải lên...";
 
     try {
         for (const file of selectedFiles) {
-            await saveRecord({
-                name: file.name,
-                type: file.type,
-                size: file.size,
-                category: category,
-                date: new Date().toLocaleString("vi-VN"),
-                blob: file
-            });
+            const safeName = sanitizeFileName(file.name);
+            const filePath = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${safeName}`;
+
+            const { error: uploadError } = await supabase.storage
+                .from(BUCKET)
+                .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+            if (uploadError) throw uploadError;
+
+            const { data: urlData } = supabase.storage
+                .from(BUCKET)
+                .getPublicUrl(filePath);
+
+            const { error: dbError } = await supabase
+                .from(TABLE)
+                .insert([{
+                    name: file.name,
+                    category,
+                    size: file.size,
+                    file_path: filePath,
+                    public_url: urlData.publicUrl
+                }]);
+
+            if (dbError) throw dbError;
         }
 
-        alert("Đã lưu tài liệu thành công!");
-
+        alert("Đã chia sẻ tài liệu lên kho chung thành công!");
         selectedFiles = [];
         document.getElementById("fileInput").value = "";
         document.getElementById("selectedFiles").textContent = "Chưa chọn file";
-
         closeUpload();
-        await renderDocs();
-    } catch (error) {
-        alert("Không thể lưu tài liệu. Có thể bộ nhớ trình duyệt đã đầy.");
-        console.error(error);
+        await fetchDocs();
+    } catch (err) {
+        console.error(err);
+        alert("Lỗi khi tải tài liệu: " + (err.message || err));
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Đăng chia sẻ";
     }
-}
+};
 
-async function renderDocs() {
-    const docs = await getAll();
-
-    const keyword = document.getElementById("search").value.toLowerCase();
+window.renderDocs = () => {
+    const keyword = document.getElementById("search").value.toLowerCase().trim();
     const filter = document.getElementById("filter").value;
 
-    const filtered = docs.filter(doc =>
+    const filtered = allDocs.filter(doc =>
         doc.name.toLowerCase().includes(keyword) &&
         (!filter || doc.category === filter) &&
         (!currentCategory || doc.category === currentCategory)
     );
 
-    document.getElementById("total").textContent = docs.length;
+    document.getElementById("total").textContent = allDocs.length;
 
-    document.getElementById("categories").textContent =
-        new Set(docs.map(d => d.category)).size || 3;
+    const selectCategories = [...document.getElementById("filter").options]
+        .map(o => o.value)
+        .filter(Boolean);
+    const uniqueCats = new Set([...allDocs.map(d => d.category), ...selectCategories]);
+    document.getElementById("categories").textContent = uniqueCats.size || 3;
 
-    const totalSize = docs.reduce((sum, doc) => sum + doc.size, 0);
-
-    document.getElementById("storage").textContent =
-        formatSize(totalSize);
+    const totalSize = allDocs.reduce((sum, doc) => sum + Number(doc.size || 0), 0);
+    document.getElementById("storage").textContent = formatSize(totalSize);
 
     const container = document.getElementById("documents");
     container.replaceChildren();
@@ -540,7 +542,7 @@ async function renderDocs() {
     if (!filtered.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "📂 Chưa có tài liệu nào.";
+        empty.textContent = "📂 Chưa có tài liệu nào được chia sẻ.";
         container.appendChild(empty);
         return;
     }
@@ -561,87 +563,114 @@ async function renderDocs() {
         category.textContent = "📁 " + doc.category;
 
         const size = document.createElement("p");
-        size.textContent = "💾 " + formatSize(doc.size);
+        size.textContent = "💾 " + formatSize(doc.size || 0);
 
         const date = document.createElement("p");
-        date.textContent = "🕒 " + doc.date;
+        date.textContent = "🕒 " + new Date(doc.created_at).toLocaleString("vi-VN");
 
         const actions = document.createElement("div");
         actions.className = "doc-actions";
 
         const view = document.createElement("button");
         view.className = "view";
-        view.textContent = "Xem";
+        view.textContent = "Đọc";
         view.onclick = () => previewDoc(doc);
 
         const download = document.createElement("button");
         download.className = "download";
         download.textContent = "Tải";
-        download.onclick = () => downloadDoc(doc);
+        download.onclick = () => window.open(doc.public_url, "_blank");
+
+        const copy = document.createElement("button");
+        copy.className = "copy";
+        copy.textContent = "Link";
+        copy.onclick = () => {
+            navigator.clipboard?.writeText(doc.public_url);
+            alert("Đã sao chép link chia sẻ tài liệu!");
+        };
 
         const del = document.createElement("button");
         del.className = "delete";
         del.textContent = "Xóa";
-        del.onclick = () => removeDoc(doc.id);
+        del.onclick = () => removeDoc(doc);
 
-        actions.append(view, download, del);
+        actions.append(view, download, copy, del);
         card.append(icon, name, category, size, date, actions);
         container.appendChild(card);
     });
-}
+};
 
 function previewDoc(doc) {
-    const blobURL = URL.createObjectURL(doc.blob);
-
     document.getElementById("previewTitle").textContent = doc.name;
-
-    document.getElementById("previewFrame").src = blobURL;
-
+    document.getElementById("openNewTabLink").href = doc.public_url;
+    document.getElementById("previewFrame").src = doc.public_url;
     document.getElementById("previewModal").style.display = "flex";
-
-    document.getElementById("previewModal").dataset.url = blobURL;
 }
 
-function closePreview() {
-    const modal = document.getElementById("previewModal");
-    const url = modal.dataset.url;
-
-    if (url) URL.revokeObjectURL(url);
-
-    modal.dataset.url = "";
+window.closePreview = () => {
     document.getElementById("previewFrame").src = "about:blank";
-    modal.style.display = "none";
+    document.getElementById("previewModal").style.display = "none";
+};
+
+async function removeDoc(doc) {
+    if (!confirm(`Xóa tài liệu "${doc.name}" khỏi kho chung?`)) return;
+
+    try {
+        if (doc.file_path) {
+            await supabase.storage.from(BUCKET).remove([doc.file_path]);
+        }
+        const { error } = await supabase.from(TABLE).delete().eq("id", doc.id);
+        if (error) throw error;
+        await fetchDocs();
+    } catch (err) {
+        console.error(err);
+        alert("Không thể xóa tài liệu: " + (err.message || err));
+    }
 }
 
-function downloadDoc(doc) {
-    const url = URL.createObjectURL(doc.blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = doc.name;
-    a.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function removeDoc(id) {
-    if (!confirm("Bạn có chắc chắn muốn xóa tài liệu này?")) return;
-
-    await deleteRecord(id);
-    renderDocs();
-}
-
-function showAll() {
+window.showAll = (el) => {
     currentCategory = "";
     document.getElementById("filter").value = "";
+    setActiveMenu(el);
     renderDocs();
-}
+};
 
-function showCategory(category) {
+window.showCategory = (category, el) => {
     currentCategory = category;
     document.getElementById("filter").value = "";
+    setActiveMenu(el);
     renderDocs();
-}
+};
+
+window.addCategory = () => {
+    const name = prompt("Nhập tên danh mục mới:");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+
+    const filterSelect = document.getElementById("filter");
+    if ([...filterSelect.options].some(o => o.value === clean)) {
+        alert("Danh mục đã tồn tại!");
+        return;
+    }
+
+    const opt1 = document.createElement("option");
+    opt1.value = clean;
+    opt1.textContent = clean;
+    filterSelect.appendChild(opt1);
+
+    const opt2 = document.createElement("option");
+    opt2.value = clean;
+    opt2.textContent = clean;
+    document.getElementById("categoryInput").appendChild(opt2);
+
+    renderDocs();
+};
+
+fetchDocs();
+</script>
+
+</body>
+</html>
 
 function addCategory() {
     const name = prompt("Nhập tên danh mục mới:");
